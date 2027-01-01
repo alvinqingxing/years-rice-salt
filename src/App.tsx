@@ -36,7 +36,6 @@ const BardoView = lazy(() =>
   import('./components/BardoView').then((m) => ({ default: m.BardoView }))
 );
 
-const STORAGE_BOOK_KEY = 'yras-atlas-book';
 const STORAGE_SPOILER_KEY = 'yras-spoiler-max-book';
 const VALID_VIEWS: ViewMode[] = ['atlas', 'graph', 'timeline', 'souls', 'bardo'];
 const VALID_SOULS = new Set<SoulId>(ALL_SOUL_ORDER);
@@ -74,13 +73,6 @@ function readInitialUrlState() {
   const rawBook = params.get('book');
   if (rawBook && Number(rawBook) >= 1 && Number(rawBook) <= 10) {
     book = Number(rawBook);
-  } else {
-    try {
-      const storedBook = Number(window.localStorage.getItem(STORAGE_BOOK_KEY));
-      if (storedBook >= 1 && storedBook <= 10) book = storedBook;
-    } catch {
-      // Ignore storage errors
-    }
   }
   book = Math.min(book, maxBook);
 
@@ -141,15 +133,14 @@ export default function App() {
   const currentBook = getBookByNumber(currentBookNumber);
   const availableSoulOrder = includeExtended ? ALL_SOUL_ORDER : CORE_SOUL_ORDER;
 
-  // Persist current book & spoiler shield locally
+  // Persist spoiler shield preference locally (keep root visits starting cleanly at Book I)
   useEffect(() => {
     try {
-      window.localStorage.setItem(STORAGE_BOOK_KEY, String(currentBookNumber));
       window.localStorage.setItem(STORAGE_SPOILER_KEY, String(spoilerMaxBook));
     } catch {
       // Ignore storage errors
     }
-  }, [currentBookNumber, spoilerMaxBook]);
+  }, [spoilerMaxBook]);
 
   // Sync key state to URL query parameters for shareable deep-links
   useEffect(() => {
