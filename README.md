@@ -1,5 +1,7 @@
 # *The Years of Rice and Salt* — Interactive Atlas & Soul Timeline
 
+**Live Demo:** https://years-rice-salt.alvin-851.workers.dev/
+
 An interactive, 100% static historical atlas, reincarnation network, and reading companion for Kim Stanley Robinson's alternate-history novel *The Years of Rice and Salt* (1405–2088).
 
 Built with an archival cartographic aesthetic supporting both **Light Parchment** and **Nocturnal Obsidian** dark themes, the app traces recurring souls, shifting empires, evolving worldviews, and bardo debates across seven centuries.
@@ -39,6 +41,7 @@ Built with an archival cartographic aesthetic supporting both **Light Parchment*
 - **UI & Build**: React 19, TypeScript, Tailwind CSS v4, Vite 8
 - **Cartography**: `d3-geo` (Natural Earth projection), `topojson-client`, `world-atlas`
 - **Icons & Testing**: `lucide-react`, Vitest
+- **Hosting**: Cloudflare Workers Static Assets (`wrangler.jsonc`)
 
 ---
 
