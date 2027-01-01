@@ -793,19 +793,14 @@ export default function App() {
       </main>
 
       <footer className="border-t border-[var(--color-hairline)] bg-[var(--color-paper)] mt-10 pb-20 lg:pb-0">
-        <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-6 flex flex-col items-center justify-center text-center gap-2.5 text-xs text-[var(--color-ink-muted)]">
+        <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-6 flex flex-col items-center justify-center text-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
           <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
             <span className="font-display text-base font-semibold text-[var(--color-ink)]">
               Years of Rice and Salt
             </span>
             <span aria-hidden="true">·</span>
             <span>Interactive Atlas &amp; Reincarnation Companion</span>
-            <span aria-hidden="true" className="hidden sm:inline">·</span>
-            <span className="hidden sm:inline font-mono text-[11px] text-[var(--color-ink-faint)]">
-              Shortcuts: Ctrl+K search · ←/→ eras · Space play
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center justify-center gap-4">
+            <span aria-hidden="true">·</span>
             <a
               href="https://alvinlim.dev"
               target="_blank"
@@ -814,26 +809,10 @@ export default function App() {
             >
               alvinlim.dev
             </a>
-            <span aria-hidden="true" className="text-[var(--color-ink-faint)]">
-              ·
-            </span>
-            <button
-              type="button"
-              onClick={() => setActiveView('bardo')}
-              className="hover:text-[var(--color-ink)] cursor-pointer"
-            >
-              Bardo Interludes
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                setCurrentBookNumber((n) => (n >= spoilerMaxBook ? 1 : n + 1))
-              }
-              className="hover:text-[var(--color-ink)] cursor-pointer font-mono tabular-nums"
-            >
-              Book {currentBook.roman} / {BOOKS.length}
-            </button>
           </div>
+          <p className="hidden sm:block font-mono text-[11px] text-[var(--color-ink-faint)]">
+            Ctrl+K search · ←/→ eras · Space play
+          </p>
         </div>
       </footer>
 
