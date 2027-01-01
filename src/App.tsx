@@ -779,8 +779,8 @@ export default function App() {
       </main>
 
       <footer className="border-t border-[var(--color-hairline)] bg-[var(--color-paper)] mt-10">
-        <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-6 flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--color-ink-muted)]">
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+        <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-6 flex flex-col items-center justify-center text-center gap-2.5 text-xs text-[var(--color-ink-muted)]">
+          <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
             <span className="font-display text-base font-semibold text-[var(--color-ink)]">
               Years of Rice and Salt
             </span>
@@ -791,7 +791,7 @@ export default function App() {
               Shortcuts: Ctrl+K search · ←/→ eras · Space play
             </span>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center justify-center gap-4">
             <a
               href="https://alvinlim.dev"
               target="_blank"
