@@ -791,7 +791,18 @@ export default function App() {
               Shortcuts: Ctrl+K search · ←/→ eras · Space play
             </span>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <a
+              href="https://alvinlim.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[var(--color-ink)] underline underline-offset-4 transition-colors"
+            >
+              alvinlim.dev
+            </a>
+            <span aria-hidden="true" className="text-[var(--color-ink-faint)]">
+              ·
+            </span>
             <button
               type="button"
               onClick={() => setActiveView('bardo')}
