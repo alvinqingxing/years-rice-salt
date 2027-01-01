@@ -64,8 +64,13 @@ export function TimelineMatrixView({
   const [mode, setMode] = useState<MatrixMode>('incarnations');
   const [axisFilter, setAxisFilter] = useState<AxisFilter>('all');
   const [activeCell, setActiveCell] = useState<Incarnation | null>(null);
+  const [mobileBookNumber, setMobileBookNumber] = useState<number>(
+    Math.min(currentBookNumber, spoilerMaxBook)
+  );
 
   const selectedBook = BOOKS.find((b) => b.number === currentBookNumber) ?? BOOKS[0];
+  const mobileBook =
+    BOOKS.find((b) => b.number === Math.min(mobileBookNumber, spoilerMaxBook)) ?? BOOKS[0];
   const activeSouls = includeExtended ? ALL_SOUL_ORDER : CORE_SOUL_ORDER;
   const bondPairs = includeExtended
     ? [...CORE_BOND_PAIRS, ...EXTENDED_BOND_PAIRS]
@@ -112,7 +117,7 @@ export function TimelineMatrixView({
                 role="tab"
                 aria-selected={mode === tab.id}
                 onClick={() => setMode(tab.id)}
-                className={`px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+                className={`min-h-[40px] md:min-h-0 px-3 sm:px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                   mode === tab.id
                     ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] shadow-xs'
                     : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
@@ -128,7 +133,7 @@ export function TimelineMatrixView({
               value={axisFilter}
               onChange={(e) => setAxisFilter(e.target.value as AxisFilter)}
               aria-label="Filter displayed worldview axes"
-              className="bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] px-3 py-2 text-xs text-[var(--color-ink)] cursor-pointer"
+              className="min-h-[44px] md:min-h-0 bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] px-3 py-2 text-xs text-[var(--color-ink)] cursor-pointer"
             >
               <option value="all">All 4 axes</option>
               <option value="empiricism">Empiricism only</option>
@@ -143,7 +148,7 @@ export function TimelineMatrixView({
               type="button"
               aria-pressed={includeExtended}
               onClick={onToggleExtended}
-              className={`px-3 py-2 text-xs border transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] md:min-h-0 px-3 py-2 text-xs border transition-colors cursor-pointer whitespace-nowrap ${
                 includeExtended
                   ? 'bg-[var(--color-ink)] text-[var(--color-paper-soft)] border-[var(--color-ink)]'
                   : 'bg-[var(--color-paper-soft)] text-[var(--color-ink-muted)] border-[var(--color-hairline)] hover:text-[var(--color-ink)]'
@@ -176,8 +181,213 @@ export function TimelineMatrixView({
         </div>
       )}
 
-      {/* Scrollable Horizontal Matrix */}
-      <div className="overflow-x-auto panel-scroll border border-[var(--color-hairline)] bg-[var(--color-paper-soft)]">
+      {/* Mobile-First Era-by-Era Stacked Cards (< md, zero sideways panning) */}
+      <div className="md:hidden space-y-4">
+        <div
+          className="flex items-center gap-1.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1"
+          role="group"
+          aria-label="Choose book era"
+        >
+          {BOOKS.map((book) => {
+            const locked = book.number > spoilerMaxBook;
+            const active = book.number === mobileBook.number;
+            return (
+              <button
+                key={book.number}
+                type="button"
+                disabled={locked}
+                onClick={() => setMobileBookNumber(book.number)}
+                className={`snap-center min-w-[60px] min-h-[46px] px-2.5 py-1.5 border text-center shrink-0 transition-colors ${
+                  locked
+                    ? 'border-[var(--color-hairline)]/40 text-[var(--color-ink-faint)]/45 cursor-not-allowed'
+                    : active
+                      ? 'bg-[var(--color-ink)] text-[var(--color-paper-soft)] border-[var(--color-ink)] cursor-pointer'
+                      : 'bg-[var(--color-paper-soft)] text-[var(--color-ink-muted)] border-[var(--color-hairline)] cursor-pointer'
+                }`}
+              >
+                <div className="font-display text-sm font-semibold leading-none inline-flex items-center gap-0.5">
+                  <span>{book.roman}</span>
+                  {locked && <Lock className="w-2.5 h-2.5" aria-hidden="true" />}
+                </div>
+                <div
+                  className={`font-mono text-[10px] mt-1 tabular-nums ${
+                    active ? 'opacity-85' : 'text-[var(--color-ink-faint)]'
+                  }`}
+                >
+                  {locked ? '···' : book.startYear}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] p-4 flex items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[11px] font-mono text-[var(--color-ink-muted)] tabular-nums">
+              Book {mobileBook.roman} · {mobileBook.dateRange}
+            </div>
+            <h2 className="font-display text-2xl font-semibold text-[var(--color-ink)] leading-tight">
+              {mobileBook.title}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => onOpenEraFolio(mobileBook.number)}
+            className="min-h-[44px] px-3.5 border border-[var(--color-hairline)] text-xs font-medium text-[var(--color-ink)] hover:bg-[var(--color-limestone)] shrink-0 cursor-pointer"
+          >
+            Read Folio
+          </button>
+        </div>
+
+        {mode !== 'relationships' ? (
+          <div className="space-y-3">
+            {activeSouls.map((soulId) => {
+              const soul = SOULS[soulId];
+              const matches = getIncarnationsForBook(mobileBook.number, includeExtended).filter(
+                (i) => i.soulId === soulId
+              );
+              return (
+                <div
+                  key={soulId}
+                  className="bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] p-4 space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2 border-b border-[var(--color-hairline)]/70 pb-2">
+                    <button
+                      type="button"
+                      onClick={() => onOpenSoul(soulId)}
+                      className="inline-flex items-center gap-2 text-left cursor-pointer"
+                    >
+                      <SoulGlyph soulId={soulId} size={18} withLetter />
+                      <span className="font-display text-xl font-semibold text-[var(--color-ink)]">
+                        {soul.archetype}
+                      </span>
+                    </button>
+                    <span className="text-[11px] font-mono text-[var(--color-ink-faint)]">
+                      Lineage {soul.letter}
+                    </span>
+                  </div>
+
+                  {matches.length === 0 ? (
+                    <p className="text-xs italic text-[var(--color-ink-faint)]">
+                      Unrecorded in Book {mobileBook.roman}
+                    </p>
+                  ) : (
+                    <div className="space-y-3 divide-y divide-[var(--color-hairline)]/60">
+                      {matches.map((inc) => (
+                        <div key={inc.id} className="pt-2.5 first:pt-0 space-y-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <div>
+                              <div
+                                className="font-display text-xl font-semibold leading-tight"
+                                style={{ color: soul.color }}
+                              >
+                                {inc.rebornFromId ? `↳ ${inc.name}` : inc.name}
+                              </div>
+                              <div className="text-xs text-[var(--color-ink-muted)] mt-0.5">
+                                {inc.placeName} · {inc.form.replace(' · Human', '')}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => onSelectBookAndLocate(inc.bookNumber, inc)}
+                              className="min-h-[40px] px-3 inline-flex items-center gap-1.5 bg-[var(--color-ink)] text-[var(--color-paper-soft)] text-xs font-medium shrink-0 cursor-pointer"
+                            >
+                              <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                              <span>Atlas</span>
+                            </button>
+                          </div>
+
+                          {mode === 'incarnations' ? (
+                            <p className="text-[13px] leading-relaxed text-[var(--color-ink-muted)]">
+                              {inc.bio}
+                            </p>
+                          ) : (
+                            <div className="space-y-2">
+                              <div className="text-xs font-medium text-[var(--color-ink)]">
+                                {inc.worldviewTitle}
+                              </div>
+                              <div className="grid grid-cols-2 gap-x-4 gap-y-1.5">
+                                {displayedAxes.map((axKey) => (
+                                  <div key={axKey}>
+                                    <div className="flex justify-between text-[10.5px] text-[var(--color-ink-faint)] font-mono tabular-nums">
+                                      <span>{AXIS_LABELS[axKey].full}</span>
+                                      <span>{inc.axes[axKey]}</span>
+                                    </div>
+                                    <div className="w-full h-[4px] bg-[var(--color-parchment)] mt-0.5">
+                                      <div
+                                        className="h-full"
+                                        style={{
+                                          width: `${inc.axes[axKey]}%`,
+                                          backgroundColor: soul.color,
+                                        }}
+                                      />
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="space-y-2.5">
+            {mobileBook.relationships
+              .filter((r) => activeSouls.includes(r.from) && activeSouls.includes(r.to))
+              .map((rel) => (
+                <div
+                  key={`${rel.from}-${rel.to}`}
+                  className="bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] p-4 space-y-1.5"
+                >
+                  <div className="flex items-center gap-2 text-xs font-mono">
+                    <SoulGlyph soulId={rel.from} size={14} withLetter />
+                    <span className="text-[var(--color-ink-faint)]">&harr;</span>
+                    <SoulGlyph soulId={rel.to} size={14} withLetter />
+                    <span className="font-body font-medium text-[var(--color-ink)] ml-1">
+                      {rel.label}
+                    </span>
+                  </div>
+                  <p className="text-[13px] leading-relaxed text-[var(--color-ink-muted)]">
+                    {rel.summary}
+                  </p>
+                </div>
+              ))}
+          </div>
+        )}
+
+        {/* Mobile Bardo link for selected book */}
+        {(() => {
+          const interlude = BARDO_INTERLUDES.find((b) => b.afterBook === mobileBook.number);
+          if (!interlude) return null;
+          return (
+            <button
+              type="button"
+              onClick={() => onOpenBardo?.()}
+              className="w-full min-h-[48px] p-4 bg-[var(--color-limestone)]/65 border border-[var(--color-hairline)] text-left space-y-1 cursor-pointer"
+            >
+              <div className="text-[11px] font-mono text-[var(--color-ink-muted)]">
+                Bardo after Book {mobileBook.roman} →
+              </div>
+              <div className="font-display text-lg italic text-[var(--color-ink)]">
+                {interlude.coreDebate}: {interlude.title}
+              </div>
+            </button>
+          );
+        })()}
+      </div>
+
+      {/* Tablet & Desktop Scrollable Horizontal Matrix (md+) */}
+      <div
+        tabIndex={0}
+        role="region"
+        aria-label="Ten-book chronology matrix"
+        className="hidden md:block overflow-x-auto panel-scroll border border-[var(--color-hairline)] bg-[var(--color-paper-soft)]"
+      >
         <div className="min-w-[1180px]">
           {/* Column headers: Books I–X */}
           <div className="grid grid-cols-[180px_repeat(10,minmax(108px,1fr))] border-b border-[var(--color-hairline)] bg-[var(--color-limestone)]/55">
@@ -459,7 +669,8 @@ export function TimelineMatrixView({
         </div>
       </div>
 
-      {/* Selected cell contextual inspector below the matrix */}
+      {/* Selected cell contextual inspector below the matrix (desktop md+) */}
+      <div className="hidden md:block">
       {activeCell ? (
         <div className="bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] p-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-1.5 max-w-3xl">
@@ -519,6 +730,7 @@ export function TimelineMatrixView({
           </button>
         </div>
       )}
+      </div>
     </div>
   );
 }

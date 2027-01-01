@@ -154,14 +154,14 @@ export function RelationalGraphView({
         <div className="flex flex-wrap items-center gap-3">
           {/* Soul Highlight Filter */}
           <div
-            className="inline-flex items-center gap-0.5 bg-[var(--color-limestone)] p-1 border border-[var(--color-hairline)]"
+            className="inline-flex items-center gap-0.5 bg-[var(--color-limestone)] p-1 border border-[var(--color-hairline)] overflow-x-auto no-scrollbar max-w-full"
             role="group"
             aria-label="Highlight soul lineage"
           >
             <button
               type="button"
               onClick={() => setFocusSoul('ALL')}
-              className={`px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+              className={`min-h-[38px] md:min-h-0 px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
                 focusSoul === 'ALL'
                   ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] shadow-xs'
                   : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
@@ -174,7 +174,7 @@ export function RelationalGraphView({
                 key={id}
                 type="button"
                 onClick={() => setFocusSoul(id)}
-                className={`px-2.5 py-1.5 inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
+                className={`min-h-[38px] md:min-h-0 px-2.5 py-1.5 inline-flex items-center gap-1.5 text-xs font-medium cursor-pointer transition-colors whitespace-nowrap ${
                   focusSoul === id
                     ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] shadow-xs'
                     : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
@@ -191,7 +191,7 @@ export function RelationalGraphView({
             value={bondFilter}
             onChange={(e) => setBondFilter(e.target.value as BondKind | 'ALL')}
             aria-label="Filter relationship bond type"
-            className="bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] px-3 py-2 text-xs text-[var(--color-ink)] font-body cursor-pointer"
+            className="min-h-[44px] md:min-h-0 bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] px-3 py-2 text-xs text-[var(--color-ink)] font-body cursor-pointer"
           >
             <option value="ALL">All relationship types</option>
             {(Object.keys(BOND_STYLES) as BondKind[]).map((kind) => (
@@ -206,7 +206,7 @@ export function RelationalGraphView({
             type="button"
             aria-pressed={highlightShifts}
             onClick={() => setHighlightShifts((v) => !v)}
-            className={`px-3 py-2 text-xs border transition-colors cursor-pointer whitespace-nowrap ${
+            className={`min-h-[44px] md:min-h-0 px-3 py-2 text-xs border transition-colors cursor-pointer whitespace-nowrap ${
               highlightShifts
                 ? 'bg-[var(--color-ink)] text-[var(--color-paper-soft)] border-[var(--color-ink)]'
                 : 'bg-[var(--color-paper-soft)] text-[var(--color-ink-muted)] border-[var(--color-hairline)] hover:text-[var(--color-ink)]'
@@ -220,7 +220,7 @@ export function RelationalGraphView({
               type="button"
               aria-pressed={includeExtended}
               onClick={onToggleExtended}
-              className={`px-3 py-2 text-xs border transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] md:min-h-0 px-3 py-2 text-xs border transition-colors cursor-pointer whitespace-nowrap ${
                 includeExtended
                   ? 'bg-[var(--color-ink)] text-[var(--color-paper-soft)] border-[var(--color-ink)]'
                   : 'bg-[var(--color-paper-soft)] text-[var(--color-ink-muted)] border-[var(--color-hairline)] hover:text-[var(--color-ink)]'
@@ -253,51 +253,128 @@ export function RelationalGraphView({
         </div>
       )}
 
-      {/* Mobile Compact Era-by-Era Fallback (< md) */}
+      {/* Mobile Compact Era-by-Era Cards with INLINE expandable inspector (< md) */}
       <div className="md:hidden space-y-3">
         <p className="text-xs font-mono text-[var(--color-ink-muted)]">
-          Tap any soul or era below to inspect connections (full network diagram visible on wider
-          screens).
+          Tap any soul chip to inspect its rebirth transformation and bonds inline.
         </p>
         <div className="grid grid-cols-1 gap-3">
           {visibleBooks.map((book) => {
-            const incs = getIncarnationsForBook(book.number, includeExtended);
+            const incs = getIncarnationsForBook(book.number, includeExtended).filter(
+              (inc) => focusSoul === 'ALL' || inc.soulId === focusSoul
+            );
+            const selectedInThisBook =
+              selectedNode && selectedNode.bookNumber === book.number ? selectedNode : null;
+            const bookRels = book.relationships.filter(
+              (r) =>
+                activeSoulOrder.includes(r.from) &&
+                activeSoulOrder.includes(r.to) &&
+                (bondFilter === 'ALL' || bondFilter === r.kind) &&
+                (!selectedInThisBook ||
+                  r.from === selectedInThisBook.soulId ||
+                  r.to === selectedInThisBook.soulId)
+            );
+
             return (
               <div
                 key={book.number}
-                className="bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] p-4 space-y-2.5"
+                className="bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] p-4 space-y-3"
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="font-display text-xl font-semibold text-[var(--color-ink)]">
                     Book {book.roman}: {book.title}
                   </span>
-                  <span className="font-mono text-[11px] text-[var(--color-ink-faint)]">
+                  <span className="font-mono text-[11px] text-[var(--color-ink-faint)] shrink-0">
                     {book.dateRange}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {incs.map((inc) => (
-                    <button
-                      key={inc.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedEdge(null);
-                        setSelectedNode(inc);
-                      }}
-                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs border cursor-pointer ${
-                        selectedNode?.id === inc.id
-                          ? 'bg-[var(--color-limestone)] border-[var(--color-ink)] font-medium'
-                          : 'border-[var(--color-hairline)] bg-[var(--color-paper)]'
-                      }`}
-                    >
-                      <SoulGlyph soulId={inc.soulId} size={11} />
-                      <span>{inc.name}</span>
-                      <span className="font-mono text-[10px] text-[var(--color-ink-faint)]">
-                        ({shortForm(inc.form)})
-                      </span>
-                    </button>
-                  ))}
+                  {incs.map((inc) => {
+                    const isSelected = selectedNode?.id === inc.id;
+                    const shift = shiftMap[inc.id];
+                    return (
+                      <button
+                        key={inc.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedEdge(null);
+                          setSelectedNode(isSelected ? null : inc);
+                        }}
+                        className={`min-h-[40px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs border cursor-pointer transition-colors ${
+                          isSelected
+                            ? 'bg-[var(--color-ink)] text-[var(--color-paper-soft)] border-[var(--color-ink)] font-medium'
+                            : 'border-[var(--color-hairline)] bg-[var(--color-paper)] text-[var(--color-ink)]'
+                        }`}
+                      >
+                        <SoulGlyph soulId={inc.soulId} size={12} />
+                        <span>{inc.name}</span>
+                        <span
+                          className={`font-mono text-[10px] ${
+                            isSelected ? 'opacity-85' : 'text-[var(--color-ink-faint)]'
+                          }`}
+                        >
+                          {highlightShifts && shift?.shifted ? shift.label : shortForm(inc.form)}
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
+
+                {/* Inline Expanded Dossier right inside this era card */}
+                {selectedInThisBook && (
+                  <div className="pt-3 border-t border-[var(--color-hairline)] space-y-3">
+                    <div className="text-xs font-mono text-[var(--color-ink-muted)]">
+                      {SOULS[selectedInThisBook.soulId].archetype} · {selectedInThisBook.form} ·{' '}
+                      {selectedInThisBook.placeName}
+                    </div>
+                    {shiftMap[selectedInThisBook.id]?.prev && (
+                      <div className="text-xs text-[var(--color-ink-muted)]">
+                        Reborn from{' '}
+                        <strong className="text-[var(--color-ink)]">
+                          {shiftMap[selectedInThisBook.id].prev?.name}
+                        </strong>{' '}
+                        ({shiftMap[selectedInThisBook.id].prev?.form}) → {selectedInThisBook.form}
+                      </div>
+                    )}
+                    <p className="text-[13px] leading-relaxed text-[var(--color-ink)]">
+                      {selectedInThisBook.bio}
+                    </p>
+                    {bookRels.length > 0 && (
+                      <div className="space-y-1.5 pt-2 border-t border-[var(--color-hairline)]/70">
+                        <div className="text-[10.5px] font-mono text-[var(--color-ink-faint)]">
+                          Connected Bonds
+                        </div>
+                        {bookRels.map((rel) => (
+                          <div key={`${rel.from}-${rel.to}`} className="text-xs text-[var(--color-ink-muted)]">
+                            <span className="font-mono font-medium text-[var(--color-ink)]">
+                              {rel.from} ↔ {rel.to}
+                            </span>{' '}
+                            · {rel.label} — {rel.summary}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onSelectBookAndLocate(selectedInThisBook.bookNumber, selectedInThisBook)
+                        }
+                        className="min-h-[44px] px-4 inline-flex items-center gap-1.5 bg-[var(--color-ink)] text-[var(--color-paper-soft)] text-xs font-medium cursor-pointer"
+                      >
+                        <MapPin className="w-3.5 h-3.5" />
+                        <span>Locate on Atlas</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenSoul(selectedInThisBook.soulId)}
+                        className="min-h-[44px] px-4 border border-[var(--color-hairline)] text-xs font-medium text-[var(--color-ink)] cursor-pointer"
+                      >
+                        Full Lineage
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })}
@@ -777,8 +854,8 @@ export function RelationalGraphView({
         </svg>
       </div>
 
-      {/* Live Selected Node / Edge Inspector Panel */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      {/* Live Selected Node / Edge Inspector Panel (desktop md+, mobile uses inline expansion above) */}
+      <div className="hidden md:grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <div className="lg:col-span-7 bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] p-6 space-y-4">
           {selectedEdge ? (
             <>

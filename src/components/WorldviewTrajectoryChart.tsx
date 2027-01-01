@@ -88,7 +88,7 @@ export function WorldviewTrajectoryChart({
             <button
               type="button"
               onClick={() => setChartMode('single-soul')}
-              className={`px-2.5 py-1 cursor-pointer transition-colors ${
+              className={`min-h-[40px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 cursor-pointer transition-colors ${
                 chartMode === 'single-soul'
                   ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] font-medium'
                   : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
@@ -99,7 +99,7 @@ export function WorldviewTrajectoryChart({
             <button
               type="button"
               onClick={() => setChartMode('compare-souls')}
-              className={`px-2.5 py-1 cursor-pointer transition-colors ${
+              className={`min-h-[40px] sm:min-h-0 px-3 sm:px-2.5 py-1.5 sm:py-1 cursor-pointer transition-colors ${
                 chartMode === 'compare-souls'
                   ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] font-medium'
                   : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
@@ -114,7 +114,7 @@ export function WorldviewTrajectoryChart({
               value={compareAxis}
               onChange={(e) => setCompareAxis(e.target.value as AxisKey)}
               aria-label="Choose worldview axis to compare"
-              className="bg-[var(--color-paper)] border border-[var(--color-hairline)] px-2.5 py-1 text-xs text-[var(--color-ink)] cursor-pointer"
+              className="min-h-[40px] sm:min-h-0 bg-[var(--color-paper)] border border-[var(--color-hairline)] px-2.5 py-1 text-xs text-[var(--color-ink)] cursor-pointer"
             >
               {AXIS_KEYS.map((k) => (
                 <option key={k} value={k}>

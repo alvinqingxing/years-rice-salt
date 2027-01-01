@@ -94,6 +94,8 @@ export function WorldAtlasMap({
   const svgRef = useRef<SVGSVGElement | null>(null);
   const animFrameRef = useRef<number | null>(null);
   const cameraRef = useRef({ zoom: 1, x: 0, y: 0 });
+  const activePointersRef = useRef<Map<number, { x: number; y: number }>>(new Map());
+  const pinchStartRef = useRef<{ dist: number; startZoom: number } | null>(null);
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [dragging, setDragging] = useState<{
@@ -382,6 +384,21 @@ export function WorldAtlasMap({
   const handlePointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     if ((e.target as HTMLElement).closest?.('[data-marker="true"]')) return;
     e.currentTarget.setPointerCapture?.(e.pointerId);
+    activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointersRef.current.size === 2) {
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      pinchStartRef.current = { dist: Math.max(1, dist), startZoom: cameraRef.current.zoom };
+      setDragging(null);
+      return;
+    }
+
+    // On touch devices at 100% zoom, allow vertical page scroll instead of trapping drag
+    if (e.pointerType === 'touch' && cameraRef.current.zoom <= 1.01) {
+      return;
+    }
+
     setDragging({
       pointerId: e.pointerId,
       startX: e.clientX,
@@ -392,6 +409,23 @@ export function WorldAtlasMap({
   };
 
   const handlePointerMove = (e: React.PointerEvent<SVGSVGElement>) => {
+    if (activePointersRef.current.has(e.pointerId)) {
+      activePointersRef.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    if (activePointersRef.current.size === 2 && pinchStartRef.current) {
+      const pts = Array.from(activePointersRef.current.values());
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const scale = dist / pinchStartRef.current.dist;
+      const nextZoom = Math.max(
+        1,
+        Math.min(4.2, +(pinchStartRef.current.startZoom * scale).toFixed(2))
+      );
+      setZoom(nextZoom);
+      setPan((prev) => clampPan(prev.x, prev.y, nextZoom));
+      return;
+    }
+
     if (!dragging || !svgRef.current) return;
     const rect = svgRef.current.getBoundingClientRect();
     const dx = (e.clientX - dragging.startX) * (WIDTH / rect.width);
@@ -400,12 +434,19 @@ export function WorldAtlasMap({
   };
 
   const handlePointerUp = (e?: React.PointerEvent<SVGSVGElement>) => {
-    if (dragging && e) {
+    if (e) {
+      activePointersRef.current.delete(e.pointerId);
+      if (activePointersRef.current.size < 2) {
+        pinchStartRef.current = null;
+      }
       try {
-        e.currentTarget.releasePointerCapture?.(dragging.pointerId);
+        e.currentTarget.releasePointerCapture?.(e.pointerId);
       } catch {
         // Ignore if capture was already released
       }
+    } else {
+      activePointersRef.current.clear();
+      pinchStartRef.current = null;
     }
     setDragging(null);
   };
@@ -446,88 +487,148 @@ export function WorldAtlasMap({
   const inv = 1 / zoom;
 
   return (
-    <div className="relative w-full bg-[var(--color-sea)] border border-[var(--color-hairline)] overflow-hidden select-none">
-      {/* Archival double-line cartographic neatline */}
-      <div
-        className="pointer-events-none absolute inset-1.5 border z-10"
-        style={{ borderColor: 'var(--map-neatline)' }}
-      />
-
-      {/* Corner map controls */}
-      <div className="absolute top-4 right-4 z-20 flex items-center bg-[var(--color-paper-soft)]/95 border border-[var(--color-hairline)] divide-x divide-[var(--color-hairline)]">
-        <button
-          type="button"
-          onClick={() => animateCameraTo(zoom * 1.28, pan.x * 1.28, pan.y * 1.28)}
-          className="p-2 min-w-[32px] min-h-[32px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] transition-colors cursor-pointer"
-          title="Zoom in"
-          aria-label="Zoom in"
-        >
-          <Plus className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            const next = Math.max(1, zoom / 1.28);
-            animateCameraTo(next, next === 1 ? 0 : pan.x / 1.28, next === 1 ? 0 : pan.y / 1.28);
-          }}
-          className="p-2 min-w-[32px] min-h-[32px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] transition-colors cursor-pointer"
-          title="Zoom out"
-          aria-label="Zoom out"
-        >
-          <Minus className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={handleFocusBook}
-          className="p-2 min-w-[32px] min-h-[32px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] transition-colors cursor-pointer"
-          title="Center on current book region"
-          aria-label="Center on current book region"
-        >
-          <Compass className="w-3.5 h-3.5" />
-        </button>
-        <button
-          type="button"
-          onClick={handleResetView}
-          className="p-2 min-w-[32px] min-h-[32px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] transition-colors cursor-pointer"
-          title="Reset world view"
-          aria-label="Reset world view"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-        </button>
-      </div>
-
-      {/* Top-left dynamic era cartouche */}
-      <div className="pointer-events-none absolute top-4 left-4 z-20 bg-[var(--color-paper-soft)]/92 px-3 py-1.5 border border-[var(--color-hairline)] max-w-[270px]">
-        <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--color-ink-muted)] tabular-nums">
-          <span className="text-[var(--color-ink)] font-medium">Book {currentBook.roman}</span>
-          <span aria-hidden="true">·</span>
-          <span>{currentBook.dateRange}</span>
-        </div>
-        <div className="font-display text-lg font-semibold leading-tight text-[var(--color-ink)] mt-0.5">
-          {currentBook.title}
-        </div>
-        {!compact && showBorders && (
-          <div className="text-[10.5px] text-[var(--color-ink-muted)] leading-snug mt-0.5">
-            {eraGeo.headline}
+    <div className="map-frame relative w-full bg-[var(--color-sea)] border border-[var(--color-hairline)] overflow-hidden select-none">
+      {/* Compact Top Cartouche Strip on narrow containers (< 540px) so it never overlaps zoom controls */}
+      <div className="map-cartouche-bar items-center justify-between gap-2 px-3 py-2 bg-[var(--color-paper-soft)] border-b border-[var(--color-hairline)]">
+        <div className="min-w-0">
+          <div className="flex items-center gap-1.5 text-[10.5px] font-mono text-[var(--color-ink-muted)] tabular-nums">
+            <span className="text-[var(--color-ink)] font-medium">Book {currentBook.roman}</span>
+            <span aria-hidden="true">·</span>
+            <span>{currentBook.dateRange}</span>
           </div>
-        )}
+          <div className="font-display text-base font-semibold leading-tight text-[var(--color-ink)] truncate">
+            {currentBook.title}
+          </div>
+        </div>
+        <div className="flex items-center bg-[var(--color-paper)] border border-[var(--color-hairline)] divide-x divide-[var(--color-hairline)] shrink-0">
+          <button
+            type="button"
+            onClick={() => animateCameraTo(zoom * 1.28, pan.x * 1.28, pan.y * 1.28)}
+            className="min-w-[38px] min-h-[38px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer"
+            title="Zoom in"
+            aria-label="Zoom in"
+          >
+            <Plus className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const next = Math.max(1, zoom / 1.28);
+              animateCameraTo(next, next === 1 ? 0 : pan.x / 1.28, next === 1 ? 0 : pan.y / 1.28);
+            }}
+            className="min-w-[38px] min-h-[38px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer"
+            title="Zoom out"
+            aria-label="Zoom out"
+          >
+            <Minus className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleFocusBook}
+            className="min-w-[38px] min-h-[38px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer"
+            title="Center on current book region"
+            aria-label="Center on current book region"
+          >
+            <Compass className="w-3.5 h-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={handleResetView}
+            className="min-w-[38px] min-h-[38px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer"
+            title="Reset world view"
+            aria-label="Reset world view"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
 
-      <svg
-        ref={svgRef}
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className={`w-full h-auto block ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
-        onPointerCancel={handlePointerUp}
-        onDoubleClick={handleDoubleClick}
-        onPointerLeave={() => {
-          if (!dragging) setHoverTip(null);
-        }}
-        role="img"
-        aria-label={`Interactive alternate-history world map showing Book ${currentBook.roman}: ${currentBook.title}`}
-      >
+      {/* Map Canvas Wrapper */}
+      <div className="relative">
+        {/* Archival double-line cartographic neatline */}
+        <div
+          className="pointer-events-none absolute inset-1.5 border z-10"
+          style={{ borderColor: 'var(--map-neatline)' }}
+        />
+
+        {/* Floating Corner Map Controls (>= 540px container width only) */}
+        <div className="map-cartouche-overlay absolute top-4 right-4 z-20">
+          <div className="flex items-center bg-[var(--color-paper-soft)]/95 border border-[var(--color-hairline)] divide-x divide-[var(--color-hairline)]">
+            <button
+              type="button"
+              onClick={() => animateCameraTo(zoom * 1.28, pan.x * 1.28, pan.y * 1.28)}
+              className="p-2 min-w-[34px] min-h-[34px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] transition-colors cursor-pointer"
+              title="Zoom in"
+              aria-label="Zoom in"
+            >
+              <Plus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const next = Math.max(1, zoom / 1.28);
+                animateCameraTo(next, next === 1 ? 0 : pan.x / 1.28, next === 1 ? 0 : pan.y / 1.28);
+              }}
+              className="p-2 min-w-[34px] min-h-[34px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] transition-colors cursor-pointer"
+              title="Zoom out"
+              aria-label="Zoom out"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleFocusBook}
+              className="p-2 min-w-[34px] min-h-[34px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] transition-colors cursor-pointer"
+              title="Center on current book region"
+              aria-label="Center on current book region"
+            >
+              <Compass className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleResetView}
+              className="p-2 min-w-[34px] min-h-[34px] flex items-center justify-center text-[var(--color-ink)] hover:bg-[var(--color-limestone)] transition-colors cursor-pointer"
+              title="Reset world view"
+              aria-label="Reset world view"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {/* Floating Top-left Era Cartouche (>= 540px container width only) */}
+        <div className="map-cartouche-overlay pointer-events-none absolute top-4 left-4 z-20 bg-[var(--color-paper-soft)]/92 px-3 py-1.5 border border-[var(--color-hairline)] max-w-[270px]">
+          <div className="flex items-center gap-2 text-[11px] font-mono text-[var(--color-ink-muted)] tabular-nums">
+            <span className="text-[var(--color-ink)] font-medium">Book {currentBook.roman}</span>
+            <span aria-hidden="true">·</span>
+            <span>{currentBook.dateRange}</span>
+          </div>
+          <div className="font-display text-lg font-semibold leading-tight text-[var(--color-ink)] mt-0.5">
+            {currentBook.title}
+          </div>
+          {!compact && showBorders && (
+            <div className="text-[10.5px] text-[var(--color-ink-muted)] leading-snug mt-0.5">
+              {eraGeo.headline}
+            </div>
+          )}
+        </div>
+
+        <svg
+          ref={svgRef}
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          className={`w-full h-auto block ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+          style={{ touchAction: zoom > 1.01 ? 'none' : 'pan-y' }}
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+          onDoubleClick={handleDoubleClick}
+          onPointerLeave={() => {
+            if (!dragging) setHoverTip(null);
+          }}
+          role="img"
+          aria-label={`Interactive alternate-history world map showing Book ${currentBook.roman}: ${currentBook.title}`}
+        >
         <defs>
           <radialGradient id="oceanVignette" cx="50%" cy="50%" r="65%">
             <stop offset="0%" stopColor="var(--map-ocean-inner)" />
@@ -980,7 +1081,7 @@ export function WorldAtlasMap({
                       opacity="0.7"
                     />
                   )}
-                  <circle r={r * 1.7} fill="transparent" />
+                  <circle r={Math.max(r * 1.9, 17 * inv)} fill="transparent" />
 
                   {soul.shape === 'circle' && (
                     <circle r={r} fill={soul.color} stroke="var(--color-glyph-halo)" strokeWidth={1.8 * inv} />
@@ -1072,7 +1173,7 @@ export function WorldAtlasMap({
       {/* Clickable City Dossier Card */}
       {selectedCity && (
         <div
-          className="absolute bottom-14 left-4 z-30 bg-[var(--color-paper-soft)]/98 border border-[var(--color-ink)]/30 p-3.5 shadow-md max-w-[300px] space-y-2"
+          className="absolute bottom-3 left-3 right-3 sm:right-auto z-30 bg-[var(--color-paper-soft)]/98 border border-[var(--color-ink)]/30 p-3.5 shadow-md sm:max-w-[300px] space-y-2"
           role="region"
           aria-label={`City dossier for ${selectedCity.name}`}
         >
@@ -1171,15 +1272,16 @@ export function WorldAtlasMap({
           )}
         </div>
       )}
+      </div>
 
-      {/* Dynamic Geopolitical Legend Strip */}
-      <div className="px-4 py-2 bg-[var(--color-paper-soft)]/94 border-t border-[var(--color-hairline)] flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-[11px] text-[var(--color-ink-muted)]">
+      {/* Dynamic Geopolitical Legend Strip (single scrollable row on mobile, wrapping on desktop) */}
+      <div className="px-3 sm:px-4 py-2 bg-[var(--color-paper-soft)]/94 border-t border-[var(--color-hairline)] flex items-center justify-between gap-3 text-[11px] text-[var(--color-ink-muted)]">
         {showBorders ? (
-          <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1">
+          <div className="flex items-center gap-x-3.5 gap-y-1 flex-nowrap sm:flex-wrap overflow-x-auto no-scrollbar min-w-0">
             {eraGeo.activeLegend.map((pid) => {
               const st = POLITY_STYLES[pid];
               return (
-                <span key={pid} className="inline-flex items-center gap-1.5 whitespace-nowrap">
+                <span key={pid} className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
                   <span
                     className="w-3 h-2.5 border inline-block shrink-0"
                     style={{
@@ -1194,10 +1296,10 @@ export function WorldAtlasMap({
             })}
           </div>
         ) : (
-          <span>Click any marker or city · Solid arrow: lifetime route · Dashed: rebirth arc</span>
+          <span className="truncate">Tap any marker or city · Solid: route · Dashed: rebirth</span>
         )}
         <div className="flex items-center gap-3 font-mono tabular-nums text-[10.5px] shrink-0">
-          <span className="hidden sm:inline text-[var(--color-ink-faint)]">
+          <span className="hidden md:inline text-[var(--color-ink-faint)]">
             Ctrl+scroll or double-click to zoom
           </span>
           <span>{Math.round(zoom * 100)}%</span>

@@ -179,9 +179,9 @@ export function SearchPalette({
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby="atlas-search-title"
       onClose={onClose}
-      className="m-auto w-[min(640px,calc(100vw-2rem))] max-h-[82vh] p-0 bg-[var(--color-paper)] text-[var(--color-ink)] border border-[var(--color-ink)]/30 shadow-2xl open:flex open:flex-col"
+      className="fixed inset-x-0 top-0 sm:inset-auto sm:m-auto m-0 w-full sm:w-[min(640px,calc(100vw-2rem))] max-w-none max-h-[88dvh] sm:max-h-[82vh] p-0 bg-[var(--color-paper)] text-[var(--color-ink)] border-b sm:border border-[var(--color-ink)]/30 shadow-2xl open:flex open:flex-col safe-top"
     >
-      <div className="px-4 py-3 border-b border-[var(--color-hairline)] bg-[var(--color-paper-soft)] flex items-center gap-3">
+      <div className="px-3 sm:px-4 py-2 sm:py-3 border-b border-[var(--color-hairline)] bg-[var(--color-paper-soft)] flex items-center gap-2.5 sm:gap-3">
         <Search className="w-4 h-4 text-[var(--color-ink-muted)] shrink-0" aria-hidden="true" />
         <label htmlFor="atlas-search-input" id="atlas-search-title" className="visually-hidden">
           Search incarnations, books, cities, and bardo debates
@@ -193,13 +193,13 @@ export function SearchPalette({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Search souls, names (e.g. Iwang, Peng-ti, Tiger), cities, or books…"
-          className="flex-1 bg-transparent text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-faint)] focus:outline-none"
+          placeholder="Search souls, cities, or books…"
+          className="flex-1 min-h-[44px] sm:min-h-0 bg-transparent text-base sm:text-sm text-[var(--color-ink)] placeholder:text-[var(--color-ink-faint)] focus:outline-none"
         />
         <button
           type="button"
           onClick={onClose}
-          className="p-1.5 min-w-[28px] min-h-[28px] flex items-center justify-center text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer"
+          className="min-w-[44px] min-h-[44px] sm:min-w-[32px] sm:min-h-[32px] flex items-center justify-center text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer shrink-0"
           aria-label="Close search"
         >
           <X className="w-4 h-4" />

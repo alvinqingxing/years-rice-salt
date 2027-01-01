@@ -83,7 +83,7 @@ export function SoulsDirectoryView({
               type="button"
               aria-pressed={includeExtended}
               onClick={onToggleExtended}
-              className={`self-start md:self-auto px-3.5 py-2 text-xs border transition-colors cursor-pointer whitespace-nowrap ${
+              className={`min-h-[44px] lg:min-h-0 self-start md:self-auto px-3.5 py-2 text-xs border transition-colors cursor-pointer whitespace-nowrap ${
                 includeExtended
                   ? 'bg-[var(--color-ink)] text-[var(--color-paper-soft)] border-[var(--color-ink)]'
                   : 'bg-[var(--color-paper-soft)] text-[var(--color-ink-muted)] border-[var(--color-hairline)] hover:text-[var(--color-ink)]'
@@ -94,8 +94,42 @@ export function SoulsDirectoryView({
           )}
         </div>
 
+        {/* Compact horizontal snap-scroll soul pills on mobile (< sm) so dossier + trajectory chart sit above the fold */}
         <div
-          className={`grid grid-cols-1 sm:grid-cols-2 ${
+          className="sm:hidden flex items-center gap-2 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-1"
+          role="group"
+          aria-label="Choose soul lineage"
+        >
+          {visibleSoulOrder.map((id) => {
+            const s = SOULS[id];
+            const isActive = id === effectiveSoulId;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => {
+                  onSelectSoul(id);
+                  setFromIdx(0);
+                  setToIdx(-1);
+                }}
+                className={`snap-start min-h-[44px] px-3.5 py-2 inline-flex items-center gap-2 border shrink-0 transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[var(--color-ink)] text-[var(--color-paper-soft)] border-[var(--color-ink)]'
+                    : 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] border-[var(--color-hairline)]'
+                }`}
+              >
+                <SoulGlyph soulId={id} size={18} withLetter />
+                <span className="font-display text-lg font-semibold leading-none">
+                  {s.archetype}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Multi-column lineage cards on sm+ */}
+        <div
+          className={`hidden sm:grid sm:grid-cols-2 ${
             includeExtended ? 'lg:grid-cols-6' : 'lg:grid-cols-4'
           } gap-3`}
         >
@@ -311,7 +345,7 @@ export function SoulsDirectoryView({
                     <button
                       type="button"
                       onClick={() => onLocateIncarnation(inc)}
-                      className="flex items-center gap-1.5 px-3 py-1.5 border border-[var(--color-hairline)] text-xs text-[var(--color-ink)] hover:bg-[var(--color-limestone)] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                      className="min-h-[44px] sm:min-h-0 flex items-center gap-1.5 px-3.5 sm:px-3 py-2 sm:py-1.5 border border-[var(--color-hairline)] text-xs text-[var(--color-ink)] hover:bg-[var(--color-limestone)] transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       <MapPin className="w-3.5 h-3.5" />
                       <span>Locate on Atlas</span>

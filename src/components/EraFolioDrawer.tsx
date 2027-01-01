@@ -83,8 +83,8 @@ export function EraFolioDrawer({
       className="fixed inset-y-0 right-0 left-auto m-0 p-0 w-full max-w-2xl h-dvh max-h-dvh bg-[var(--color-paper)] text-[var(--color-ink)] border-l border-[var(--color-hairline)] shadow-xl open:flex open:flex-col"
     >
       {/* Top bar */}
-      <div className="px-6 py-4 border-b border-[var(--color-hairline)] flex items-center justify-between gap-4 bg-[var(--color-paper-soft)] shrink-0">
-        <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--color-ink-muted)] tabular-nums">
+      <div className="px-4 sm:px-6 py-2.5 sm:py-4 border-b border-[var(--color-hairline)] flex items-center justify-between gap-3 bg-[var(--color-paper-soft)] shrink-0 safe-top">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[var(--color-ink-muted)] tabular-nums min-w-0">
           <span>Folio · Book {book.roman}</span>
           <span aria-hidden="true">·</span>
           <span>{book.dateRange}</span>
@@ -93,12 +93,12 @@ export function EraFolioDrawer({
             {book.calendarLabel}
           </span>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             type="button"
             disabled={book.number === 1}
             onClick={() => onChangeBook(book.number - 1)}
-            className="p-2 border border-[var(--color-hairline)] hover:bg-[var(--color-limestone)] disabled:opacity-35 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-2 inline-flex items-center justify-center border border-[var(--color-hairline)] hover:bg-[var(--color-limestone)] disabled:opacity-35 cursor-pointer"
             aria-label="Previous book"
           >
             <ChevronLeft className="w-4 h-4" />
@@ -107,7 +107,7 @@ export function EraFolioDrawer({
             type="button"
             disabled={book.number >= maxAllowedBook}
             onClick={() => onChangeBook(book.number + 1)}
-            className="p-2 border border-[var(--color-hairline)] hover:bg-[var(--color-limestone)] disabled:opacity-35 cursor-pointer"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-2 inline-flex items-center justify-center border border-[var(--color-hairline)] hover:bg-[var(--color-limestone)] disabled:opacity-35 cursor-pointer"
             aria-label="Next book"
           >
             <ChevronRight className="w-4 h-4" />
@@ -115,7 +115,7 @@ export function EraFolioDrawer({
           <button
             type="button"
             onClick={onClose}
-            className="p-2 text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer"
+            className="min-w-[44px] min-h-[44px] sm:min-w-0 sm:min-h-0 p-2 inline-flex items-center justify-center text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer"
             aria-label="Close folio"
           >
             <X className="w-4 h-4" />
@@ -124,7 +124,10 @@ export function EraFolioDrawer({
       </div>
 
       {/* Body */}
-      <div ref={bodyRef} className="flex-1 overflow-y-auto panel-scroll px-6 md:px-10 py-8 space-y-8">
+      <div
+        ref={bodyRef}
+        className="flex-1 overflow-y-auto panel-scroll px-5 sm:px-6 md:px-10 py-6 sm:py-8 space-y-8 safe-bottom"
+      >
         <header className="space-y-3 border-b border-[var(--color-hairline)] pb-6">
           <p className="text-xs text-[var(--color-ink-muted)]">
             {book.civilizationalCenter} · {book.primaryRegions}
@@ -219,7 +222,7 @@ export function EraFolioDrawer({
                       <button
                         type="button"
                         onClick={() => onLocateIncarnation(inc)}
-                        className="flex items-center gap-1.5 px-3 py-1.5 border border-[var(--color-hairline)] text-xs text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer whitespace-nowrap"
+                        className="min-h-[40px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1.5 border border-[var(--color-hairline)] text-xs text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer whitespace-nowrap"
                       >
                         <MapPin className="w-3.5 h-3.5" />
                         <span>Map</span>
@@ -230,7 +233,7 @@ export function EraFolioDrawer({
                           onOpenSoul(inc.soulId);
                           onClose();
                         }}
-                        className="px-3 py-1.5 border border-[var(--color-hairline)] text-xs text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer whitespace-nowrap"
+                        className="min-h-[40px] sm:min-h-0 px-3 py-1.5 border border-[var(--color-hairline)] text-xs text-[var(--color-ink)] hover:bg-[var(--color-limestone)] cursor-pointer whitespace-nowrap"
                       >
                         Lineage
                       </button>

@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { SlidersHorizontal } from 'lucide-react';
 import type { Incarnation, SoulId, ViewMode } from './data/types';
 import {
   ALL_SOUL_ORDER,
@@ -9,6 +10,8 @@ import {
   getBookByNumber,
 } from './data/atlasData';
 import { Header } from './components/Header';
+import { MobileBottomNav } from './components/MobileBottomNav';
+import { MobileCharacterSheet } from './components/MobileCharacterSheet';
 import { WorldAtlasMap } from './components/WorldAtlasMap';
 import { EraScrubber } from './components/EraScrubber';
 import { AtlasFolioPanel } from './components/AtlasFolioPanel';
@@ -129,6 +132,8 @@ export default function App() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [folioOpen, setFolioOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [mobileLayersOpen, setMobileLayersOpen] = useState(false);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [announcement, setAnnouncement] = useState('');
   const { resolved: resolvedTheme, toggle: toggleTheme } = useColorScheme();
 
@@ -368,6 +373,9 @@ export default function App() {
     }
     setActiveView('atlas');
     setFolioOpen(false);
+    if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setMobileSheetOpen(true);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -432,176 +440,179 @@ export default function App() {
 
       <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
         {activeView === 'atlas' && (
-          <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-6 md:py-7 space-y-6">
-            {/* Compact Atlas Intro & Layer Controls Toolbar */}
-            <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 border-b border-[var(--color-hairline)] pb-4">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--color-ink-muted)] font-mono tabular-nums">
+          <div className="max-w-[1440px] mx-auto px-3 sm:px-5 md:px-8 py-3.5 sm:py-6 md:py-7 space-y-4 sm:space-y-6">
+            {/* Compact Atlas Intro & Layer Controls Toolbar (map-first above the fold on mobile) */}
+            <div className="flex flex-col xl:flex-row xl:items-end justify-between gap-3 sm:gap-4 border-b border-[var(--color-hairline)] pb-3 sm:pb-4">
+              <div className="space-y-0.5 sm:space-y-1">
+                <div className="hidden sm:flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[var(--color-ink-muted)] font-mono tabular-nums">
                   <span>Kim Stanley Robinson</span>
                   <span aria-hidden="true">·</span>
                   <span>1405–2088</span>
                   <span aria-hidden="true">·</span>
                   <span>Interactive Historical Atlas</span>
                 </div>
-                <h1 className="font-display text-3xl md:text-4xl font-semibold text-[var(--color-ink)] leading-tight text-balance">
+                <h1 className="font-display text-2xl sm:text-3xl md:text-4xl font-semibold text-[var(--color-ink)] leading-tight">
                   Seven Centuries of Returning Souls
                 </h1>
               </div>
 
-              {/* Functional Map Controls */}
-              <div className="flex flex-wrap items-center gap-3">
-                {/* Soul Filters */}
-                <div
-                  className="inline-flex items-center gap-0.5 bg-[var(--color-limestone)] p-1 border border-[var(--color-hairline)]"
-                  role="group"
-                  aria-label="Filter visible soul lineages"
-                >
+              {/* Functional Map Controls: single horizontal quick-bar + Layers toggle on mobile */}
+              <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2.5 lg:gap-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  {/* Horizontally scrollable Soul Filters */}
+                  <div
+                    className="flex items-center gap-0.5 bg-[var(--color-limestone)] p-1 border border-[var(--color-hairline)] overflow-x-auto no-scrollbar min-w-0 flex-1 lg:flex-initial"
+                    role="group"
+                    aria-label="Filter visible soul lineages"
+                  >
+                    <button
+                      type="button"
+                      onClick={handleShowAllSouls}
+                      className={`min-h-[38px] lg:min-h-0 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                        visibleSouls.size === availableSoulOrder.length
+                          ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] shadow-xs'
+                          : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                      }`}
+                    >
+                      All
+                    </button>
+                    {availableSoulOrder.map((id) => {
+                      const active = visibleSouls.has(id);
+                      const s = SOULS[id];
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => handleToggleSoul(id)}
+                          title={`Toggle ${s.archetype} (${s.letter})`}
+                          aria-pressed={active}
+                          className={`min-h-[38px] lg:min-h-0 px-2 py-1.5 inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                            active
+                              ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] shadow-xs'
+                              : 'text-[var(--color-ink-faint)] opacity-60 hover:opacity-100'
+                          }`}
+                        >
+                          <SoulGlyph soulId={id} size={12} filled={active} />
+                          <span>{id}</span>
+                        </button>
+                      );
+                    })}
+                    <button
+                      type="button"
+                      onClick={handleToggleExtended}
+                      aria-pressed={includeExtended}
+                      title="Toggle secondary recurring souls S (The Sovereign) and Z (The Warrior)"
+                      className={`min-h-[38px] lg:min-h-0 px-2.5 py-1.5 text-[11px] font-mono whitespace-nowrap shrink-0 cursor-pointer transition-colors border-l border-[var(--color-hairline)] ml-0.5 ${
+                        includeExtended
+                          ? 'bg-[var(--color-ink)] text-[var(--color-paper-soft)]'
+                          : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                      }`}
+                    >
+                      {includeExtended ? '−S/Z' : '+S/Z'}
+                    </button>
+                  </div>
+
+                  {/* Mobile Layers Drawer Toggle Button */}
                   <button
                     type="button"
-                    onClick={handleShowAllSouls}
-                    className={`px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      visibleSouls.size === availableSoulOrder.length
-                        ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] shadow-xs'
-                        : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                    aria-expanded={mobileLayersOpen}
+                    onClick={() => setMobileLayersOpen((v) => !v)}
+                    className={`lg:hidden min-h-[44px] px-3 inline-flex items-center gap-1.5 text-xs font-medium border transition-colors cursor-pointer shrink-0 ${
+                      mobileLayersOpen
+                        ? 'bg-[var(--color-ink)] text-[var(--color-paper-soft)] border-[var(--color-ink)]'
+                        : 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] border-[var(--color-hairline)]'
                     }`}
                   >
-                    All
+                    <SlidersHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Layers</span>
                   </button>
-                  {availableSoulOrder.map((id) => {
-                    const active = visibleSouls.has(id);
-                    const s = SOULS[id];
-                    return (
+                </div>
+
+                {/* Projection & Layer Toggles (collapsible on mobile, always inline on lg+) */}
+                <div
+                  className={`${
+                    mobileLayersOpen ? 'flex' : 'hidden lg:flex'
+                  } flex-wrap items-center gap-2.5 lg:gap-3 pt-1 lg:pt-0`}
+                >
+                  {/* Projection Switch */}
+                  <div
+                    className="inline-flex items-center gap-0.5 bg-[var(--color-limestone)] p-1 border border-[var(--color-hairline)]"
+                    role="group"
+                    aria-label="Map projection focus"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setProjectionMode('world')}
+                      className={`min-h-[38px] lg:min-h-0 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                        projectionMode === 'world'
+                          ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] shadow-xs'
+                          : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                      }`}
+                    >
+                      Eurasia
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setProjectionMode('pacific')}
+                      className={`min-h-[38px] lg:min-h-0 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                        projectionMode === 'pacific'
+                          ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] shadow-xs'
+                          : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                      }`}
+                    >
+                      Pacific
+                    </button>
+                  </div>
+
+                  {/* Map Layer Toggles */}
+                  <div className="flex flex-wrap items-center gap-2 lg:gap-3 text-xs text-[var(--color-ink-muted)] lg:pl-1">
+                    {(
+                      [
+                        { label: 'Arcs', active: showArcs, toggle: () => setShowArcs((v) => !v) },
+                        {
+                          label: 'Past Lives',
+                          active: showPastTrails,
+                          toggle: () => setShowPastTrails((v) => !v),
+                        },
+                        {
+                          label: 'Cities',
+                          active: showLabels,
+                          toggle: () => setShowLabels((v) => !v),
+                        },
+                        {
+                          label: 'Borders',
+                          active: showBorders,
+                          toggle: () => setShowBorders((v) => !v),
+                        },
+                        {
+                          label: 'Culture',
+                          active: showCultural,
+                          toggle: () => setShowCultural((v) => !v),
+                        },
+                      ] as const
+                    ).map((layer) => (
                       <button
-                        key={id}
+                        key={layer.label}
                         type="button"
-                        onClick={() => handleToggleSoul(id)}
-                        title={`Toggle ${s.archetype} (${s.letter})`}
-                        aria-pressed={active}
-                        className={`px-2 py-1.5 inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                          active
-                            ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] shadow-xs'
-                            : 'text-[var(--color-ink-faint)] opacity-60 hover:opacity-100'
+                        onClick={layer.toggle}
+                        aria-pressed={layer.active}
+                        className={`min-h-[38px] lg:min-h-0 px-2.5 lg:px-0 py-1 lg:py-0 lg:pb-0.5 border lg:border-0 lg:border-b whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                          layer.active
+                            ? 'border-[var(--color-ink)] bg-[var(--color-limestone)]/70 lg:bg-transparent text-[var(--color-ink)] font-medium lg:font-normal'
+                            : 'border-[var(--color-hairline)] lg:border-transparent hover:text-[var(--color-ink)]'
                         }`}
                       >
-                        <SoulGlyph soulId={id} size={12} filled={active} />
-                        <span>{id}</span>
+                        {layer.label}
                       </button>
-                    );
-                  })}
-                  <button
-                    type="button"
-                    onClick={handleToggleExtended}
-                    aria-pressed={includeExtended}
-                    title="Toggle secondary recurring souls S (The Sovereign) and Z (The Warrior)"
-                    className={`px-2 py-1.5 text-[11px] font-mono whitespace-nowrap shrink-0 cursor-pointer transition-colors border-l border-[var(--color-hairline)] ml-0.5 ${
-                      includeExtended
-                        ? 'bg-[var(--color-ink)] text-[var(--color-paper-soft)]'
-                        : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
-                    }`}
-                  >
-                    {includeExtended ? '−S/Z' : '+S/Z'}
-                  </button>
-                </div>
-
-                {/* Projection Switch */}
-                <div
-                  className="inline-flex items-center gap-0.5 bg-[var(--color-limestone)] p-1 border border-[var(--color-hairline)]"
-                  role="group"
-                  aria-label="Map projection focus"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setProjectionMode('world')}
-                    className={`px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      projectionMode === 'world'
-                        ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] shadow-xs'
-                        : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
-                    }`}
-                  >
-                    Eurasia
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setProjectionMode('pacific')}
-                    className={`px-2.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                      projectionMode === 'pacific'
-                        ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] shadow-xs'
-                        : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
-                    }`}
-                  >
-                    Pacific
-                  </button>
-                </div>
-
-                {/* Map Layer Toggles */}
-                <div className="flex items-center gap-3 text-xs text-[var(--color-ink-muted)] pl-1">
-                  <button
-                    type="button"
-                    onClick={() => setShowArcs((v) => !v)}
-                    aria-pressed={showArcs}
-                    className={`whitespace-nowrap shrink-0 cursor-pointer pb-0.5 border-b transition-colors ${
-                      showArcs
-                        ? 'border-[var(--color-ink)] text-[var(--color-ink)]'
-                        : 'border-transparent hover:text-[var(--color-ink)]'
-                    }`}
-                  >
-                    Arcs
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowPastTrails((v) => !v)}
-                    aria-pressed={showPastTrails}
-                    className={`whitespace-nowrap shrink-0 cursor-pointer pb-0.5 border-b transition-colors ${
-                      showPastTrails
-                        ? 'border-[var(--color-ink)] text-[var(--color-ink)]'
-                        : 'border-transparent hover:text-[var(--color-ink)]'
-                    }`}
-                  >
-                    Past Lives
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowLabels((v) => !v)}
-                    aria-pressed={showLabels}
-                    className={`whitespace-nowrap shrink-0 cursor-pointer pb-0.5 border-b transition-colors ${
-                      showLabels
-                        ? 'border-[var(--color-ink)] text-[var(--color-ink)]'
-                        : 'border-transparent hover:text-[var(--color-ink)]'
-                    }`}
-                  >
-                    Cities
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowBorders((v) => !v)}
-                    aria-pressed={showBorders}
-                    className={`whitespace-nowrap shrink-0 cursor-pointer pb-0.5 border-b transition-colors ${
-                      showBorders
-                        ? 'border-[var(--color-ink)] text-[var(--color-ink)]'
-                        : 'border-transparent hover:text-[var(--color-ink)]'
-                    }`}
-                  >
-                    Borders
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setShowCultural((v) => !v)}
-                    aria-pressed={showCultural}
-                    className={`whitespace-nowrap shrink-0 cursor-pointer pb-0.5 border-b transition-colors ${
-                      showCultural
-                        ? 'border-[var(--color-ink)] text-[var(--color-ink)]'
-                        : 'border-transparent hover:text-[var(--color-ink)]'
-                    }`}
-                  >
-                    Culture
-                  </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Primary Atlas Split: Map + Scrubber (Left) | Contextual Folio Panel (Right) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-              <div className="lg:col-span-8 flex flex-col gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+              <div className="lg:col-span-8 flex flex-col gap-3.5 sm:gap-4">
                 <WorldAtlasMap
                   currentBook={currentBook}
                   visibleSouls={visibleSouls}
@@ -611,6 +622,9 @@ export default function App() {
                       handleJumpToIncarnation(inc);
                     } else {
                       setSelectedIncarnation(inc);
+                      if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                        setMobileSheetOpen(true);
+                      }
                     }
                   }}
                   showArcs={showArcs}
@@ -778,7 +792,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[var(--color-hairline)] bg-[var(--color-paper)] mt-10">
+      <footer className="border-t border-[var(--color-hairline)] bg-[var(--color-paper)] mt-10 pb-20 lg:pb-0">
         <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-6 flex flex-col items-center justify-center text-center gap-2.5 text-xs text-[var(--color-ink-muted)]">
           <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
             <span className="font-display text-base font-semibold text-[var(--color-ink)]">
@@ -843,6 +857,27 @@ export default function App() {
         spoilerMaxBook={spoilerMaxBook}
         includeExtended={includeExtended}
         onSelectResult={handleSearchSelect}
+      />
+
+      <MobileCharacterSheet
+        open={mobileSheetOpen}
+        currentBook={currentBook}
+        selectedIncarnation={selectedIncarnation}
+        includeExtended={includeExtended}
+        onClose={() => setMobileSheetOpen(false)}
+        onSelectIncarnation={setSelectedIncarnation}
+        onJumpToIncarnation={handleJumpToIncarnation}
+        onSelectSoulView={handleOpenSoulView}
+        onOpenEraFolio={() => setFolioOpen(true)}
+      />
+
+      <MobileBottomNav
+        activeView={activeView}
+        onChangeView={(view) => {
+          setIsPlaying(false);
+          setActiveView(view);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
     </div>
   );

@@ -125,13 +125,16 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     scroll-behavior: smooth;
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
   }
 
   body {
     margin: 0;
     background-color: var(--color-paper);
     color: var(--color-ink);
-    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-wrap: break-word;
   }
 
   h1,
@@ -140,6 +143,22 @@
   h4,
   .font-display {
     font-family: var(--font-display);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  img,
+  video {
+    max-inline-size: 100%;
   }
 
   .tabular-nums {
@@ -284,4 +303,57 @@ dialog::backdrop {
   overscroll-behavior: contain;
   background: light-dark(rgba(29, 27, 24, 0.45), rgba(8, 7, 6, 0.72));
   backdrop-filter: blur(1px);
+}
+
+/* Mobile-first safe areas, snap strips, and container-query map framing */
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.safe-bottom {
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom, 0px));
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.map-frame {
+  container: atlas-map / inline-size;
+}
+
+.map-cartouche-overlay {
+  display: none;
+}
+
+.map-cartouche-bar {
+  display: flex;
+}
+
+@container atlas-map (inline-size >= 540px) {
+  .map-cartouche-overlay {
+    display: block;
+  }
+
+  .map-cartouche-bar {
+    display: none;
+  }
+}
+
+/* Touch-friendly target minimums on coarse pointer devices (WCAG 2.5.5) */
+@media (pointer: coarse) {
+  input[type="range"].folio-scrubber::-webkit-slider-thumb {
+    width: 22px;
+    height: 22px;
+    margin-top: -10.5px;
+  }
+
+  input[type="range"].folio-scrubber::-moz-range-thumb {
+    width: 22px;
+    height: 22px;
+  }
 }

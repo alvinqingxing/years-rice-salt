@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Lock, Shield } from 'lucide-react';
 import { BARDO_INTERLUDES, BOOKS, HISTORICAL_DIVERGENCES, PLATES, SOULS } from '../data/atlasData';
 import { SoulGlyph } from './SoulGlyph';
@@ -13,8 +14,15 @@ export function BardoView({
   spoilerMaxBook = 10,
   onUnlockSpoilers,
 }: BardoViewProps) {
+  const [eraGroup, setEraGroup] = useState<'all' | 'early' | 'modern'>('all');
   const visibleInterludes = BARDO_INTERLUDES.filter((item) => item.afterBook <= spoilerMaxBook);
   const hiddenCount = BARDO_INTERLUDES.length - visibleInterludes.length;
+
+  const filteredInterludes = BARDO_INTERLUDES.filter((item) => {
+    if (eraGroup === 'early') return item.afterBook <= 5;
+    if (eraGroup === 'modern') return item.afterBook >= 6;
+    return true;
+  });
 
   return (
     <div className="max-w-[1200px] mx-auto px-5 md:px-8 py-8 md:py-12 space-y-14">
@@ -59,13 +67,42 @@ export function BardoView({
 
       {/* Chronological Interludes */}
       <section className="space-y-6">
-        <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-[var(--color-hairline)] pb-3">
-          <h2 className="font-display text-3xl font-semibold text-[var(--color-ink)]">
-            Threshold Debates Across Every Era
-          </h2>
-          <span className="text-xs font-mono text-[var(--color-ink-muted)] tabular-nums">
-            Prologue – 2088 · {visibleInterludes.length} of {BARDO_INTERLUDES.length} thresholds
-          </span>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--color-hairline)] pb-3">
+          <div>
+            <h2 className="font-display text-3xl font-semibold text-[var(--color-ink)]">
+              Threshold Debates Across Every Era
+            </h2>
+            <span className="text-xs font-mono text-[var(--color-ink-muted)] tabular-nums">
+              Prologue – 2088 · {visibleInterludes.length} of {BARDO_INTERLUDES.length} thresholds
+            </span>
+          </div>
+
+          <div
+            className="inline-flex bg-[var(--color-limestone)] p-1 border border-[var(--color-hairline)] text-xs"
+            role="group"
+            aria-label="Filter bardo thresholds by century"
+          >
+            {(
+              [
+                { id: 'all', label: 'All (0–X)' },
+                { id: 'early', label: 'Early (0–V)' },
+                { id: 'modern', label: 'Modern (VI–X)' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setEraGroup(tab.id)}
+                className={`min-h-[38px] sm:min-h-0 px-3 py-1.5 cursor-pointer transition-colors ${
+                  eraGroup === tab.id
+                    ? 'bg-[var(--color-paper-soft)] text-[var(--color-ink)] font-medium shadow-xs'
+                    : 'text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         {hiddenCount > 0 && (
@@ -91,7 +128,8 @@ export function BardoView({
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8">
-          {BARDO_INTERLUDES.map((item, index) => {
+          {filteredInterludes.map((item) => {
+            const index = BARDO_INTERLUDES.indexOf(item);
             const locked = item.afterBook > spoilerMaxBook;
             if (locked) {
               return (
@@ -125,7 +163,7 @@ export function BardoView({
                     <button
                       type="button"
                       onClick={() => onOpenBook(item.afterBook)}
-                      className="text-[var(--color-ink)] underline underline-offset-4 hover:opacity-75 cursor-pointer"
+                      className="min-h-[40px] sm:min-h-0 px-3 sm:px-0 border sm:border-0 border-[var(--color-hairline)] text-[var(--color-ink)] sm:underline underline-offset-4 hover:opacity-75 cursor-pointer"
                     >
                       Open Book {BOOKS[item.afterBook - 1]?.roman}
                     </button>
