@@ -1,0 +1,287 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-body: "Lora", Georgia, "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  color-scheme: light dark;
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  /* Core Archival Surfaces (Light Parchment / Nocturnal Obsidian Folio) */
+  --color-paper: light-dark(#f7f4ee, #151412);
+  --color-paper-soft: light-dark(#fcfbf8, #1d1b18);
+  --color-limestone: light-dark(#ede7da, #26231f);
+  --color-parchment: light-dark(#dfd7c7, #34302a);
+  --color-hairline: light-dark(#d4cab7, #3c372f);
+  --color-ink: light-dark(#1d1b18, #eee8dc);
+  --color-ink-hover: light-dark(#332f29, #d7cebe);
+  --color-ink-muted: light-dark(#554f45, #b6aea0);
+  --color-ink-faint: light-dark(#635c50, #989082);
+  --color-sea: light-dark(#e5eae7, #151e20);
+  --color-sea-deep: light-dark(#d4ddd8, #101719);
+  --color-land: light-dark(#f2ede2, #262420);
+  --color-land-stroke: light-dark(#c4baa6, #49443b);
+
+  /* Mineral-Ink Soul Lineages */
+  --color-soul-b: light-dark(#1e4068, #75a9df);
+  --color-soul-b-tint: light-dark(#e5ecf3, #1d2b3b);
+  --color-soul-k: light-dark(#9b2c2c, #e37c78);
+  --color-soul-k-tint: light-dark(#f4e5e5, #382120);
+  --color-soul-i: light-dark(#1e5c45, #63ba97);
+  --color-soul-i-tint: light-dark(#e4efea, #1a3027);
+  --color-soul-p: light-dark(#8a5a1a, #dca658);
+  --color-soul-p-tint: light-dark(#f2ebe0, #342919);
+  --color-soul-s: light-dark(#6b3b6e, #c591ca);
+  --color-soul-s-tint: light-dark(#f1e9f2, #2f2031);
+  --color-soul-z: light-dark(#7c4a32, #d89675);
+  --color-soul-z-tint: light-dark(#f2eae5, #33241d);
+
+  --color-glyph-text: light-dark(#fcfbf8, #141311);
+  --color-glyph-halo: light-dark(#fcfbf8, #1b1916);
+
+  /* Relationship Bond Strokes */
+  --bond-comrades: light-dark(#1e4068, #75a9df);
+  --bond-collaborators: light-dark(#1e5c45, #63ba97);
+  --bond-lovers: light-dark(#9b2c2c, #e37c78);
+  --bond-kinship: light-dark(#8a5a1a, #dca658);
+  --bond-mentors: light-dark(#5a5449, #b6aea0);
+  --bond-adversaries: light-dark(#9b2c2c, #e37c78);
+  --bond-witness: light-dark(#635c50, #989082);
+
+  /* Cartographic Map Tokens */
+  --map-ocean-inner: light-dark(#edf1ee, #182224);
+  --map-ocean-outer: light-dark(#d9e1dd, #101719);
+  --map-graticule: light-dark(#c5cec8, #273438);
+  --map-neatline: light-dark(rgba(183, 176, 160, 0.55), rgba(92, 86, 74, 0.55));
+  --map-land-default: light-dark(#f3eee4, #262420);
+  --map-land-stroke: light-dark(#c4baa6, #49443b);
+  --map-hatch-plague-bg: light-dark(#e5e1d8, #242220);
+  --map-hatch-plague-line: light-dark(#b9b1a1, #4c4740);
+  --map-hatch-front-bg: light-dark(#ecd5d2, #3b2223);
+  --map-hatch-front-line: light-dark(#a65a56, #8f4745);
+  --map-city-fill: light-dark(#fcfbf8, #1d1b18);
+  --map-city-stroke: light-dark(#3a342c, #cfc6b5);
+  --map-city-text: light-dark(#2f2a23, #e6dfd1);
+  --map-callout-bg: light-dark(#fcfbf8, #211f1b);
+  --map-callout-border: light-dark(#b5aa95, #575044);
+  --map-ocean-label: light-dark(#5f7269, #77948d);
+  --map-region-label: light-dark(#6c6252, #a89f8d);
+
+  /* Alternate-History Geopolitical Polities */
+  --polity-depopulated-fill: light-dark(#e3dfd5, #242220);
+  --polity-depopulated-stroke: light-dark(#b5ae9f, #4c4740);
+  --polity-islamic-fill: light-dark(#e9dcc5, #383024);
+  --polity-islamic-stroke: light-dark(#c2ab84, #706048);
+  --polity-firanja-fill: light-dark(#efe1cf, #3e3427);
+  --polity-firanja-stroke: light-dark(#c4ab8c, #7b674f);
+  --polity-chinese-fill: light-dark(#d8e3db, #22322a);
+  --polity-chinese-stroke: light-dark(#a2b7a9, #4d705e);
+  --polity-mughal-fill: light-dark(#ebd5c7, #3d2c25);
+  --polity-mughal-stroke: light-dark(#c49f88, #7b5749);
+  --polity-hodenosaunee-fill: light-dark(#d3dfd4, #223526);
+  --polity-hodenosaunee-stroke: light-dark(#8fa892, #4d7555);
+  --polity-americas-fill: light-dark(#e4e0ce, #312f25);
+  --polity-americas-stroke: light-dark(#b8b092, #635e4a);
+  --polity-nippon-fill: light-dark(#dcdce6, #2b2b3a);
+  --polity-nippon-stroke: light-dark(#9fa1b8, #5c5e7c);
+  --polity-front-fill: light-dark(#e8d0ce, #3b2223);
+  --polity-front-stroke: light-dark(#a96a66, #944e4c);
+  --polity-commons-fill: light-dark(#e0e7e0, #253429);
+  --polity-commons-stroke: light-dark(#a8b7a8, #54735c);
+
+  /* Relational Graph & Chart Surfaces */
+  --graph-col-even: light-dark(#faf8f3, #1b1916);
+  --graph-col-odd: light-dark(#f4efe6, #201d1a);
+  --graph-col-active: light-dark(#ebe4d6, #2c2822);
+  --graph-col-locked: light-dark(#ece6d9, #181714);
+  --graph-divider: light-dark(#dad0bc, #36322b);
+  --chart-grid: light-dark(#e5ded0, #2d2a24);
+  --chart-midline: light-dark(#c9bfa9, #4a443b);
+
+  /* Grain & Scrollbars */
+  --grain-dot: light-dark(rgba(29, 27, 24, 0.03), rgba(238, 232, 220, 0.035));
+  --scrollbar-thumb: light-dark(#cfc6b4, #49433a);
+  --scrollbar-thumb-hover: light-dark(#b2a791, #635b4f);
+  --scrubber-track: light-dark(#b9ae98, #564f44);
+
+  accent-color: var(--color-soul-b);
+  scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    min-height: 100vh;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--color-soul-b);
+    outline-offset: 2px;
+  }
+}
+
+/* Subtle paper grain & archival cartographic hatching */
+.archival-grain {
+  background-image: radial-gradient(var(--grain-dot) 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
+}
+
+/* Slightly soften archival plate glare in dark mode while preserving engraving detail */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) .archival-plate {
+    filter: brightness(0.9) contrast(1.04);
+  }
+}
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .archival-plate {
+  filter: brightness(0.9) contrast(1.04);
+}
+
+.drop-cap::first-letter {
+  font-family: var(--font-display);
+  font-size: 3.4rem;
+  line-height: 0.82;
+  float: left;
+  padding-right: 0.55rem;
+  padding-top: 0.15rem;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* Custom hairline range scrubber */
+input[type="range"].folio-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].folio-scrubber::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--scrubber-track);
+}
+
+input[type="range"].folio-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -6.5px;
+  background: var(--color-ink);
+  border: 2px solid var(--color-paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-ink);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input[type="range"].folio-scrubber::-webkit-slider-thumb:hover {
+  transform: scale(1.18);
+}
+
+input[type="range"].folio-scrubber::-moz-range-track {
+  height: 1px;
+  background: var(--scrubber-track);
+}
+
+input[type="range"].folio-scrubber::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--color-ink);
+  border: 2px solid var(--color-paper);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.arc-fade {
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), stroke-width 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@supports not (scrollbar-color: auto) {
+  .panel-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+
+  .panel-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .panel-scroll::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 999px;
+  }
+
+  .panel-scroll::-webkit-scrollbar-thumb:hover {
+    background: var(--scrollbar-thumb-hover);
+  }
+}
+
+/* Accessible visually-hidden utility (reveals on focus-within for skip links) */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+/* Native <dialog> modal scroll containment (progressive enhancement) */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: light-dark(rgba(29, 27, 24, 0.45), rgba(8, 7, 6, 0.72));
+  backdrop-filter: blur(1px);
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Years of Rice and Salt — Atlas & Soul Timeline",
+  "description": "An interactive historical atlas and reincarnation timeline tracing the recurring souls, shifting relationships, and evolving worldviews across Kim Stanley Robinson's novel The Years of Rice and Salt.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
