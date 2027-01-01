@@ -80,7 +80,7 @@ export function EraFolioDrawer({
       {...({ closedby: 'any' } as Record<string, string>)}
       aria-labelledby="era-folio-heading"
       onClose={onClose}
-      className="fixed inset-y-0 right-0 left-auto m-0 p-0 w-full max-w-2xl h-dvh max-h-dvh bg-[var(--color-paper)] text-[var(--color-ink)] border-l border-[var(--color-hairline)] shadow-xl open:flex open:flex-col"
+      className="fixed inset-y-0 right-0 left-auto m-0 p-0 w-full max-w-2xl h-dvh max-h-dvh bg-[var(--color-paper)] folio-surface text-[var(--color-ink)] border-l border-[var(--color-hairline)] shadow-xl open:flex open:flex-col"
     >
       {/* Top bar */}
       <div className="px-4 sm:px-6 py-2.5 sm:py-4 border-b border-[var(--color-hairline)] flex items-center justify-between gap-3 bg-[var(--color-paper-soft)] shrink-0 safe-top">

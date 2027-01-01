@@ -635,6 +635,17 @@ export function WorldAtlasMap({
             <stop offset="100%" stopColor="var(--map-ocean-outer)" />
           </radialGradient>
 
+          {/* Subtle engraved copperplate paper grain inside the atlas frame */}
+          <filter id="mapPaperGrain" x="0%" y="0%" width="100%" height="100%">
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.75"
+              numOctaves="2"
+              stitchTiles="stitch"
+            />
+            <feColorMatrix type="saturate" values="0" />
+          </filter>
+
           {/* Subtle archival diagonal hatch for plague-depopulated Firanja */}
           <pattern
             id="hatchPlague"
@@ -693,6 +704,15 @@ export function WorldAtlasMap({
         </defs>
 
         <rect x="0" y="0" width={WIDTH} height={HEIGHT} fill="url(#oceanVignette)" />
+        <rect
+          x="0"
+          y="0"
+          width={WIDTH}
+          height={HEIGHT}
+          filter="url(#mapPaperGrain)"
+          opacity="0.065"
+          pointerEvents="none"
+        />
 
         <g transform={mapTransform}>
           {/* Graticule */}

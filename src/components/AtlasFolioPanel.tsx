@@ -44,7 +44,7 @@ export function AtlasFolioPanel({
     );
 
     return (
-      <aside className="bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] flex flex-col h-full">
+      <aside className="bg-[var(--color-paper-soft)] folio-surface border border-[var(--color-hairline)] flex flex-col h-full">
         <div className="p-5 border-b border-[var(--color-hairline)] flex items-start justify-between gap-3">
           <div>
             <div className="flex items-center gap-2 text-xs text-[var(--color-ink-muted)] font-mono">
@@ -200,7 +200,7 @@ export function AtlasFolioPanel({
   }
 
   return (
-    <aside className="bg-[var(--color-paper-soft)] border border-[var(--color-hairline)] flex flex-col h-full">
+    <aside className="bg-[var(--color-paper-soft)] folio-surface border border-[var(--color-hairline)] flex flex-col h-full">
       <div className="p-5 border-b border-[var(--color-hairline)]">
         <div className="flex items-center gap-2 text-xs font-mono text-[var(--color-ink-muted)] tabular-nums">
           <span>Book {currentBook.roman} of X</span>

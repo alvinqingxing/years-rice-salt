@@ -10,6 +10,7 @@ import {
   getBookByNumber,
 } from './data/atlasData';
 import { Header } from './components/Header';
+import { CartographicBackdrop } from './components/CartographicBackdrop';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { MobileCharacterSheet } from './components/MobileCharacterSheet';
 import { WorldAtlasMap } from './components/WorldAtlasMap';
@@ -415,6 +416,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--color-paper)] text-[var(--color-ink)] archival-grain">
+      <CartographicBackdrop />
       <div className="visually-hidden" aria-live="polite" aria-atomic="true">
         {announcement}
       </div>
@@ -438,7 +440,7 @@ export default function App() {
         }}
       />
 
-      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">
+      <main id="main-content" tabIndex={-1} className="relative z-10 flex-1 focus:outline-none">
         {activeView === 'atlas' && (
           <div className="max-w-[1440px] mx-auto px-3 sm:px-5 md:px-8 py-3.5 sm:py-6 md:py-7 space-y-4 sm:space-y-6">
             {/* Compact Atlas Intro & Layer Controls Toolbar (map-first above the fold on mobile) */}
@@ -792,7 +794,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[var(--color-hairline)] bg-[var(--color-paper)] mt-10 pb-20 lg:pb-0">
+      <footer className="relative z-10 border-t border-[var(--color-hairline)] bg-[var(--color-paper)]/90 backdrop-blur-[1px] mt-10 pb-20 lg:pb-0">
         <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-6 flex flex-col items-center justify-center text-center gap-1.5 text-xs text-[var(--color-ink-muted)]">
           <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1">
             <span className="font-display text-base font-semibold text-[var(--color-ink)]">

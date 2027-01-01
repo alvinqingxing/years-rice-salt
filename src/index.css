@@ -107,8 +107,15 @@
   --chart-grid: light-dark(#e5ded0, #2d2a24);
   --chart-midline: light-dark(#c9bfa9, #4a443b);
 
-  /* Grain & Scrollbars */
+  /* Grain, Laid Paper & Scrollbars */
   --grain-dot: light-dark(rgba(29, 27, 24, 0.03), rgba(238, 232, 220, 0.035));
+  --paper-wire: light-dark(rgba(96, 82, 60, 0.032), rgba(232, 220, 198, 0.024));
+  --paper-chain: light-dark(rgba(96, 82, 60, 0.055), rgba(232, 220, 198, 0.04));
+  --paper-vignette-inner: light-dark(rgba(255, 252, 244, 0.25), rgba(196, 168, 118, 0.055));
+  --paper-vignette-outer: light-dark(rgba(132, 108, 74, 0.12), rgba(6, 5, 4, 0.38));
+  --paper-fiber-opacity: 0.065;
+  --rhumb-ink: light-dark(#6a5c46, #b7a88e);
+  --rhumb-opacity: 0.11;
   --scrollbar-thumb: light-dark(#cfc6b4, #49433a);
   --scrollbar-thumb-hover: light-dark(#b2a791, #635b4f);
   --scrubber-track: light-dark(#b9ae98, #564f44);
@@ -174,10 +181,98 @@
   }
 }
 
-/* Subtle paper grain & archival cartographic hatching */
+/* Tactile laid cotton-rag book paper & subtle archival vignette */
 .archival-grain {
-  background-image: radial-gradient(var(--grain-dot) 0.75px, transparent 0.75px);
-  background-size: 16px 16px;
+  position: relative;
+  background-image:
+    radial-gradient(
+      ellipse 86% 74% at 50% 24%,
+      var(--paper-vignette-inner) 0%,
+      transparent 58%,
+      var(--paper-vignette-outer) 100%
+    ),
+    repeating-linear-gradient(
+      0deg,
+      var(--paper-wire) 0px,
+      var(--paper-wire) 1px,
+      transparent 1px,
+      transparent 5px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      var(--paper-chain) 0px,
+      var(--paper-chain) 1px,
+      transparent 1px,
+      transparent 54px
+    );
+  background-attachment: fixed, scroll, scroll;
+}
+
+/* Inline SVG fractal cotton-rag paper fiber grain (zero external network fetches) */
+.archival-grain::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--paper-fiber-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 220px 220px;
+}
+
+/* Subtle paper-tooth finish for folio cards and drawers */
+.folio-surface {
+  background-image:
+    linear-gradient(
+      180deg,
+      light-dark(rgba(255, 253, 248, 0.5), rgba(255, 246, 228, 0.025)) 0%,
+      transparent 28%,
+      light-dark(rgba(164, 146, 118, 0.045), rgba(0, 0, 0, 0.14)) 100%
+    );
+}
+
+/* Engraved portolan rhumb-line margin watermark mask */
+.cartographic-backdrop {
+  color: var(--rhumb-ink);
+  opacity: var(--rhumb-opacity);
+  -webkit-mask-image: radial-gradient(
+    ellipse 64% 62% at 50% 48%,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0.42) 55%,
+    rgba(0, 0, 0, 1) 100%
+  );
+  mask-image: radial-gradient(
+    ellipse 64% 62% at 50% 48%,
+    rgba(0, 0, 0, 0.14) 0%,
+    rgba(0, 0, 0, 0.42) 55%,
+    rgba(0, 0, 0, 1) 100%
+  );
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(> head > meta[name="color-scheme"][content="light"])) {
+    --paper-fiber-opacity: 0.05;
+    --rhumb-opacity: 0.095;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  --paper-fiber-opacity: 0.05;
+  --rhumb-opacity: 0.095;
+}
+
+@media (forced-colors: active), (prefers-contrast: more) {
+  .archival-grain {
+    background-image: none;
+  }
+  .archival-grain::before,
+  .cartographic-backdrop {
+    display: none;
+  }
+  .folio-surface {
+    background-image: none;
+  }
 }
 
 /* Slightly soften archival plate glare in dark mode while preserving engraving detail */
