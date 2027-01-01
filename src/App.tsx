@@ -708,7 +708,7 @@ export default function App() {
                     }}
                     className="text-xs text-[var(--color-ink)] underline underline-offset-4 hover:opacity-75 cursor-pointer"
                   >
-                    Scroll Alternate History Chronicle
+                    Open Cartographic Chronicle
                   </button>
                 </div>
               </div>
